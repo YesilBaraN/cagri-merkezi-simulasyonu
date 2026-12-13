@@ -19,9 +19,10 @@ MIN_SERVICE = 10                       # <10 sn hizmetler (aktarma/kopma) analiz
 
 # LCG parametreleri (Numerical Recipes): X(i+1) = (a*X(i) + c) mod m
 LCG_A, LCG_C, LCG_M, LCG_X0 = 1664525, 1013904223, 2 ** 32, 12345
-N_RANDOM = 3000
-N_CALLS = 500
-N_TRIALS = 800                         # kabul-red deneme sayısı (3 rasgele sayı/deneme)
+N_RANDOM = 11000                      # 2000 geliş + 3×2900 kabul-red
+KS_N = 3000                            # Kolmogorov B bölümünde test edilen ilk sayı adedi
+N_CALLS = 2000
+N_TRIALS = 2900                        # kabul-red deneme sayısı (3 rasgele sayı/deneme)
 AGENTS = 8
 MAX_AGENTS = 10
 
@@ -124,7 +125,7 @@ def simulate(ia, sv, c):
     qlen = np.array([(start[:i] > arr[i]).sum() for i in range(len(ia))])
     return dict(Wq=wait.mean(), Pw=(wait > 0).mean(), W=(end - arr).mean(),
                 Lq=wait.sum() / T, util=sv.sum() / (c * T), SL20=(wait <= 20).mean(),
-                maxW=wait.max(), maxQ=qlen.max(), T=T)
+                maxW=wait.max(), maxQ=qlen.max(), T=T, pasta=qlen.mean())
 
 
 REP_SEEDS = [12345 + 7919 * r for r in range(30)]
@@ -179,7 +180,7 @@ def main():
     print("200 alt örneklem kabul oranı: lognormal %d%%, üstel %d%%" % (acc_ln / 2, acc_ex / 2))
 
     X, R = lcg()
-    for n in (100, N_RANDOM):
+    for n in (100, KS_N):
         d, cr = ks(R[:n]); print("KS n=%d D=%.4f crit=%.4f" % (n, d, cr))
     iav, svv, acc = variates(R, t["mean"], s["mu"], s["sig"])
     print("kabul", acc.sum(), "/", N_TRIALS, "oran %.4f teorik %.4f" % (acc.mean(), math.sqrt(math.pi / (2 * math.e))))

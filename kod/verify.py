@@ -45,23 +45,39 @@ chk("EXP chi2", h["C34"].value, s["expo"]["stat"])
 print("   ", h["B42"].value, "|", h["B43"].value)
 L = wb["LCG"]
 chk("X(1)", L["C12"].value, X[0], 0)
-chk("X(3000)", L["C3011"].value, X[-1], 0)
+chk("X(3000)", L["C3011"].value, X[2999], 0)
+chk(f"X({M.N_RANDOM})", L[f"C{11 + M.N_RANDOM}"].value, X[-1], 0)
+chk("simülasyon akışı = temel akış", sum(L.cell(r, 8).value != L.cell(r, 4).value for r in range(12, 12 + M.N_RANDOM)), 0, 0)
 k = wb["Kolmogorov"]
 chk("KS D 100", k["K7"].value, M.ks(R[:100])[0])
-chk("KS D 3000", k["Q7"].value, M.ks(R)[0])
+chk("KS D 3000", k["Q7"].value, M.ks(R[:M.KS_N])[0])
 print("   ", k["K9"].value, "|", k["Q9"].value)
 kr = wb["Kabul_Red"]
 chk("kabul sayısı", kr["B12"].value, acc.sum(), 0)
 si = wb["Simulasyon"]
-excel_wait = np.array([si.cell(r, 8).value for r in range(8, 508)], float)
+excel_wait = np.array([si.cell(r, 8).value for r in range(8, 8 + M.N_CALLS)], float)
 chk("sim ort bekleme", excel_wait.mean(), sim["Wq"])
 a = wb["Analiz"]
 chk("Analiz Wq", a["B10"].value, sim["Wq"])
 chk("Analiz rho", a["B18"].value, sim["util"])
 chk("Analiz SL20", a["B19"].value, sim["SL20"])
 chk("Analiz Lq", a["B15"].value, sim["Lq"])
+chk("Analiz PASTA", a["B20"].value, sim["pasta"])
 chk("Erlang C Wq", a["B44"].value, M.erlang_c(1 / t["mean"], 1 / np.exp(s["mu"] + s["sig"] ** 2 / 2), 8)[1])
-for r in range(5, 21):
-    print("   ", a[f"A{r}"].value, "=", a[f"B{r}"].value)
-for r in range(36, 56):
-    print("   ", a[f"A{r}"].value, "=", a[f"B{r}"].value)
+t_ = wb["Tekrarlar"]
+lam = 1 / t["mean"]; mr = 1 / np.exp(s["mu"] + s["sig"] ** 2 / 2)
+for j, c in enumerate(range(6, 11)):
+    rep = M.replications(t["mean"], s["mu"], s["sig"], c)
+    rr = 87 + j
+    chk(f"Tekrar c={c} Wq ort", t_[f"B{rr}"].value, rep["Wq"][0])
+    chk(f"Tekrar c={c} Wq GA", t_[f"C{rr}"].value, rep["Wq"][1])
+    chk(f"Tekrar c={c} P(W>0)", t_[f"D{rr}"].value, rep["Pw"][0])
+    chk(f"Tekrar c={c} SL20", t_[f"E{rr}"].value, rep["SL20"][0])
+    if lam / mr < c:
+        chk(f"Erlang c={c}", t_[f"G{rr}"].value, M.erlang_c(lam, mr, c)[1])
+rep8 = M.replications(t["mean"], s["mu"], s["sig"], 8)
+chk("Tek yönlü tablo c=8 Wq ort", t_["C41"].value, rep8["Wq"][0])
+chk("Tek yönlü tablo c=8 ρ ort", t_["E41"].value, rep8["util"][0])
+chk("Tek yönlü tablo c=8 GA", t_["C43"].value, rep8["Wq"][1])
+an = wb["Analiz"]
+print("Analiz E:", [[an.cell(r, cc).value for cc in range(1, 9)] for r in range(60, 65)])

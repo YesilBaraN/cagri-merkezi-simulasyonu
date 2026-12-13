@@ -39,7 +39,7 @@ MU, SIG = T_SV["mu"], T_SV["sig"]
 X, R = M.lcg()
 IAV, SVV, ACC = M.variates(R, T_IA["mean"], MU, SIG)
 D100, C100 = M.ks(R[:100])
-D3000, C3000 = M.ks(R)
+D3000, C3000 = M.ks(R[:M.KS_N])
 LAM = 1 / T_IA["mean"]
 ES = math.exp(MU + SIG ** 2 / 2)
 SCEN = {c: M.replications(T_IA["mean"], MU, SIG, c) for c in range(6, 11)}
@@ -363,7 +363,7 @@ for j, (k, v) in enumerate(params):
     text(s, 0.6, yy, 0.8, 0.5, k, size=20, color=TEAL, font=HEAD, bold=True)
     text(s, 1.4, yy + 0.04, 5.4, 0.5, v, size=17)
 text(s, 0.6, 5.85, 6.2, 1.1, ["Hull–Dobell koşulları sağlanır → tam periyot (2³² ≈ 4,3 milyar).",
-                              f"Toplam {tr(M.N_RANDOM,0)} sayı üretildi: 500'ü geliş, 2.400'ü kabul-red için."],
+                              f"Toplam {tr(M.N_RANDOM,0)} sayı: geliş için {tr(M.N_CALLS,0)}, kabul-red için {tr(3*M.N_TRIALS,0)}."],
      size=14, color=MUTED, spacing=4)
 rows = [("i", "a·Xᵢ₋₁ + c", "Xᵢ", "Rᵢ")]
 prev = M.LCG_X0
@@ -413,10 +413,10 @@ ch.plots[0].series[1].smooth = False
 ch.value_axis.maximum_scale = 1.0
 ch.category_axis.maximum_scale = 1.0
 ch.category_axis.minimum_scale = 0.0
-for j, (n, d, c) in enumerate([(100, D100, C100), (M.N_RANDOM, D3000, C3000)]):
+for j, (n, d, c) in enumerate([(100, D100, C100), (M.KS_N, D3000, C3000)]):
     yy = 1.5 + j * 2.75
     box(s, 7.6, yy, 5.15, 2.5, MIST)
-    text(s, 7.85, yy + 0.15, 4.7, 0.45, f"N = {tr(n,0)}", size=16, color=MUTED, bold=True)
+    text(s, 7.85, yy + 0.15, 4.7, 0.45, f"İlk N = {tr(n,0)} sayı", size=16, color=MUTED, bold=True)
     text(s, 7.85, yy + 0.6, 2.6, 0.9, "D = " + tr(d, 4), size=30, color=TEAL, font=HEAD, bold=True)
     text(s, 7.85, yy + 1.45, 4.7, 0.9, [f"D kritik (α = 0,05) = 1,36/√N = {tr(c,4)}",
                                          [("D < D kritik → H0 KABUL", {"bold": True, "color": GREEN})]], size=15, spacing=2)
@@ -431,7 +431,7 @@ for j, (title, color, lines) in enumerate([
         [("⇒  x = −x̄ · ln(1 − R)", {"bold": True, "font": HEAD, "size": 18})],
         f"x̄ = {tr(T_IA['mean'])} sn (veriden)",
         f"Örnek: R₁ = {tr(R[0],4)} → A₁ = {tr(IAV[0])} sn",
-        f"500 değer üretildi, ortalama {tr(IAV.mean())} sn"]),
+        f"{tr(M.N_CALLS,0)} değer üretildi, ortalama {tr(IAV.mean())} sn"]),
     ("Kabul-reddet → lognormal hizmet süresi", CORAL, [
         [("1) Y = −ln(1 − U₁)", {"bold": True})],
         [("2) U₂ ≤ e^(−(Y−1)²/2) ise kabul", {"bold": True})],
@@ -456,7 +456,7 @@ det = sim_detail(IAV, SVV, 8)
 first_wait = next(i for i, r_ in enumerate(det) if r_[6] > 0)
 pick = det[:2] + [None] + det[first_wait - 1:first_wait + 3]
 s = content_slide(6, "Simülasyon tablosu (örnek satırlar, c = 8)",
-                  f"Excel'de 500 çağrı simüle edildi. Başlama = max(geliş, en erken boşalan temsilci). İlk çağrılarda "
+                  f"Excel'de {tr(M.N_CALLS,0)} çağrı simüle edildi. Başlama = max(geliş, en erken boşalan temsilci). İlk çağrılarda "
                   f"temsilciler boş olduğu için bekleme yok; {first_wait+1}. çağrıda 8 temsilcinin hepsi meşgul ve ilk bekleme başlıyor.")
 hdr = ("Çağrı", "Geliş arası", "Geliş zamanı", "Hizmet süresi", "Temsilci", "Başlama", "Bekleme", "Bitiş")
 rows = [hdr] + [("…",) * 8 if r_ is None else (str(r_[0]), tr(r_[1]), tr(r_[2]), tr(r_[3]), str(r_[4]), tr(r_[5]), tr(r_[6]), tr(r_[7]))
@@ -480,7 +480,7 @@ for i in range(len(rows)):
     tbl.rows[i].height = Inches(0.48)
 text(s, 0.6, 6.35, 12.1, 0.65,
      [[("Tüm süreler saniye. ", {"bold": True}),
-       ("Renkli satırlar kuyrukta bekleyen çağrılardır. Excel'de tam tablo 500 satırdır; c değeri Simulasyon sayfasındaki sarı hücreden (1–10) değiştirilebilir. "
+       (f"Renkli satırlar kuyrukta bekleyen çağrılardır. Excel'de tam tablo {tr(M.N_CALLS,0)} satırdır; c değeri Simulasyon sayfasındaki sarı hücreden (1–10) değiştirilebilir. "
         "Kuyruk uzunluğu, bekleme bayrağı ve her temsilcinin boşalma zamanı da tabloda izlenir.", {})]],
      size=14, color=MUTED)
 
@@ -488,7 +488,8 @@ text(s, 0.6, 6.35, 12.1, 0.65,
 r8 = SCEN[8]
 s = content_slide(7, "8 temsilci: sistem kararlı ama yoğun",
                   f"30 bağımsız tekrarın ortalaması: bekleme {tr(r8['Wq'][0],0)} sn, bekleme olasılığı {pct(r8['Pw'][0])}, "
-                  f"doluluk {pct(r8['util'][0])}, 20 sn hizmet seviyesi {pct(r8['SL20'][0])}. Tek koşu daha kötü bir örnek çıktı.")
+                  f"doluluk {pct(r8['util'][0])}, 20 sn hizmet seviyesi {pct(r8['SL20'][0])}. Tekrarlar Excel'in Veri Tablosu ile hesaplandı. "
+                  f"PASTA kontrolü: gelişte görülen kuyruk ile zaman ortalaması kuyruk neredeyse aynı.")
 stat(s, 0.6, 1.55, 2.85, f"{tr(r8['Wq'][0],0)} sn", f"Ortalama bekleme Wq\n(%95 GA ± {tr(r8['Wq'][1],0)} sn)")
 stat(s, 3.7, 1.55, 2.85, pct(r8["Pw"][0]), "Kuyrukta bekleyen çağrı oranı")
 stat(s, 6.8, 1.55, 2.85, pct(r8["util"][0]), "Temsilci doluluk oranı ρ")
@@ -496,15 +497,16 @@ stat(s, 9.9, 1.55, 2.85, pct(r8["SL20"][0]), "20 sn içinde cevap (hedef %80)", 
 text(s, 0.6, 3.6, 6.0, 0.45, "Nasıl ölçüldü?", size=17, color=TEAL, bold=True)
 bullets(s, 0.6, 4.1, 6.0, 2.9, [
     f"Trafik yoğunluğu a = λ·E[S] = {tr(LAM*ES)} Erlang",
-    "30 bağımsız tekrar × 500 çağrı (farklı X₀ tohumları)",
+    f"30 bağımsız tekrar × {tr(M.N_CALLS,0)} çağrı, Excel Veri Tablosu",
     "Wq = Σ bekleme / N,  Lq = Σ bekleme / T,  ρ = Σ hizmet / (c·T)",
-    f"Little yasası kontrolü: L = λW sağlanıyor"], size=15)
+    f"PASTA kontrolü: gelişte görülen kuyruk {tr(ONE[8]['pasta'])} ≈ Lq {tr(ONE[8]['Lq'])}"], size=15)
 text(s, 7.1, 3.6, 5.6, 0.45, "Tek koşu (Excel tablosu, X₀ = 12345)", size=17, color=TEAL, bold=True)
 o8 = ONE[8]
 bullets(s, 7.1, 4.1, 5.6, 2.2, [
     f"Wq = {tr(o8['Wq'],1)} sn,  P(W>0) = {pct(o8['Pw'])}",
     f"En uzun bekleme {tr(o8['maxW'],0)} sn, en uzun kuyruk {o8['maxQ']} çağrı",
-    "Güven aralığının dışında: tek koşuyla karar vermek yanıltıcı"], size=15)
+    ("30 tekrarın %95 güven aralığı içinde" if abs(o8['Wq'] - r8['Wq'][0]) <= r8['Wq'][1]
+     else "Güven aralığının dışında: tek koşuyla karar vermek yanıltıcı")], size=15)
 
 # ================================================================ 11. Senaryo analizi
 s = content_slide(7, "Bir temsilci fark yaratır: senaryo analizi",
@@ -633,8 +635,18 @@ bullets(s, 0.6, 1.6, 12.1, 3.4, [
     "Veri erişimi: math-stat.unibe.ch/studium/skripten_und_lehrmaterial/datensaetze_imsv/callcenter"], size=15)
 text(s, 0.6, 4.35, 12.1, 0.45, "Teslim dosyaları", size=17, color=TEAL, bold=True)
 bullets(s, 0.6, 4.8, 12.1, 1.5, [
-    "Cagri_Merkezi_Simulasyonu.xlsx – 10 sayfa: senaryo, veri, Ki-kare testleri, LCG, Kolmogorov, ters dönüşüm, kabul-red, simülasyon, analiz",
+    "Cagri_Merkezi_Simulasyonu.xlsx – 11 sayfa: senaryo, veri, Ki-kare, LCG, Kolmogorov, ters dönüşüm, kabul-red, simülasyon, analiz, tekrarlar",
     "kod/model.py – Excel sonuçlarını doğrulayan Python referans modeli ve 30 tekrarlı senaryo analizi"], size=15)
+
+# ---------------------------------------------------------------- konuşmacı planı (notlara)
+PLAN = [("Baran", 0.5), ("Baran", 1.5), ("Baran", 1.5), ("Baran", 1.5), ("Baran", 1.5), ("Baran", 1.0), ("Baran", 1.5),
+        ("Ertuğrul", 1.5), ("Ertuğrul", 1.5), ("Ertuğrul", 1.5), ("Ertuğrul", 1.5), ("Ertuğrul", 1.5), ("Ertuğrul", 1.0),
+        ("Ertuğrul", 0.5)]
+assert len(PLAN) == len(prs.slides)
+for sl, (who, dk) in zip(prs.slides, PLAN):
+    tf = sl.notes_slide.notes_text_frame
+    tf.text = f"[Sunan: {who} · yaklaşık {tr(dk, 1)} dk]\n" + tf.text
+print("süre: Baran %.1f dk, Ertuğrul %.1f dk" % (sum(d for w_, d in PLAN if w_ == "Baran"), sum(d for w_, d in PLAN if w_ != "Baran")))
 
 # ---------------------------------------------------------------- sayfa numaraları
 N = len(prs.slides)

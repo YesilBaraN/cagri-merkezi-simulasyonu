@@ -9,7 +9,7 @@ Sistem Simülasyonu dersi, 2026 Güz dönemi projesi (Konu 40). Bir banka çağr
 
 | Dosya | İçerik |
 |---|---|
-| `Cagri_Merkezi_Simulasyonu.xlsx` | 10 sayfalık çalışma kitabı, tüm hesaplar Excel formülüdür |
+| `Cagri_Merkezi_Simulasyonu.xlsx` | 11 sayfalık çalışma kitabı, tüm hesaplar Excel formülüdür |
 | `Cagri_Merkezi_Simulasyonu_Sunum.pptx` | 14 slaytlık sunum (konuşmacı notlarıyla) |
 | `veri/January.txt` | Kullanılan ham veri (Ocak 1999) |
 | `kod/` | Excel ve sunumu üreten, sonuçları doğrulayan Python/PowerShell betikleri |
@@ -21,8 +21,11 @@ Sistem Simülasyonu dersi, 2026 Güz dönemi projesi (Konu 40). Bir banka çağr
 3. Histogram, dağılım ve Ki-kare testi → `Gelis_KiKare` (üstel), `Hizmet_KiKare` (lognormal)
 4. Rasgele sayı üretimi (aX+c mod m) ve Kolmogorov testi → `LCG`, `Kolmogorov`
 5. Rasgele değişken üretimi → `Ters_Donusum` (üstel), `Kabul_Red` (lognormal)
-6. Simülasyon tablosu → `Simulasyon` (500 çağrı; temsilci sayısı sarı hücreden 1–10 arası değiştirilebilir)
-7. Sistem analizi → `Analiz`
+6. Simülasyon tablosu → `Simulasyon` (2.000 çağrı; temsilci sayısı sarı hücreden 1–10 arası değiştirilebilir)
+7. Sistem analizi → `Analiz` (tek koşu, teori, gerçek sistem) ve `Tekrarlar` (30 bağımsız tekrar, c = 6–10 senaryoları)
+
+`Tekrarlar` sayfası Excel'in **Veri Tablosu** (Durum Çözümlemesi) özelliğini kullanır: model her tohum ve her temsilci sayısı için yeniden hesaplanır.
+Dosyanın hesap modu "veri tabloları dışında otomatik" olarak kaydedilmiştir; bir girdiyi değiştirdikten sonra tabloları güncellemek için **F9**'a basın (yaklaşık 10 saniye sürer).
 
 ## Temel sonuçlar
 
@@ -31,8 +34,18 @@ Sistem Simülasyonu dersi, 2026 Güz dönemi projesi (Konu 40). Bir banka çağr
 | Geliş arası süre | Üstel, ortalama 30,80 sn (χ² = 19,26 < 22,36) |
 | Hizmet süresi | Lognormal, μ = 4,916, σ = 0,896 (χ² = 16,68 < 19,68) |
 | Kolmogorov-Smirnov | N = 100: D = 0,102 < 0,136 · N = 3000: D = 0,012 < 0,025 |
-| 8 temsilci, 30 tekrar | Ortalama bekleme 71 ± 24 sn, doluluk %78, 20 sn hizmet seviyesi %60 |
+| 8 temsilci, 30 tekrar | Ortalama bekleme 85 ± 13 sn, doluluk %83, 20 sn hizmet seviyesi %53 |
+| Model kontrolü (PASTA) | Gelişte görülen ortalama kuyruk 3,11 ≈ zaman ortalaması Lq 3,01 |
 | Öneri | Yoğun saatte en az 9 temsilci; %80/20 hedefi için 10 temsilci |
+
+## Sunum planı
+
+| Slaytlar | Sunan | Konu | Süre |
+|---|---|---|---|
+| 1–7 | Baran | Senaryo, veri, Ki-kare testleri, LCG, Kolmogorov (madde 1–4) | ≈ 9 dk |
+| 8–14 | Ertuğrul | Değişken üretimi, simülasyon tablosu, analiz, sonuç (madde 5–7) | ≈ 9 dk |
+
+Her slaytın konuşmacı notunda sunan kişi ve süre yazılıdır.
 
 ## Yeniden üretme
 
@@ -45,7 +58,7 @@ py kod\verify.py
 py kod\build_pptx.py
 ```
 
-`verify.py`, Excel'in hesapladığı değerleri `model.py` referans hesaplarıyla karşılaştırır.
+`excel_recalc.ps1` Veri Tablolarını oluşturur ve kitabı Excel'de hesaplatır. `verify.py`, Excel'in hesapladığı değerleri (30 tekrarlı tablolar dahil) `model.py` referans hesaplarıyla karşılaştırır.
 
 ## Veri kaynağı
 

@@ -131,7 +131,7 @@ assumptions = [
     "Kuyrukta bekleyen müşteri kapatmaz (terk yok) – gerçek verideki %13 terk modele alınmamıştır, bu nedenle model kötümser (temkinli) sonuç verir.",
     "Tüm temsilciler aynı hızda çalışır, öncelikli müşteri ayrımı ve çağrı tipi ayrımı yapılmaz.",
     "10 saniyeden kısa hizmetler (aktarma / hat kopması kaynaklı ölçüm hataları) hizmet süresi analizine alınmamıştır.",
-    "Simülasyon boş sistemle başlar (t = 0'da kuyrukta ve temsilcide çağrı yok); 500 çağrı simüle edilir.",
+    "Simülasyon boş sistemle başlar (t = 0'da kuyrukta ve temsilcide çağrı yok); " f"{M.N_CALLS} çağrı simüle edilir; sonuçlar 30 bağımsız tekrarla doğrulanır.",
 ]
 for a in assumptions:
     ws.merge_cells(f"A{r}:C{r}")
@@ -177,7 +177,8 @@ guide = [
     ("Kolmogorov", "Madde 4 – Kolmogorov-Smirnov düzgünlük testi"),
     ("Ters_Donusum", "Madde 5 – Ters dönüşüm yöntemiyle üstel geliş arası süre üretimi"),
     ("Kabul_Red", "Madde 5 – Kabul-Reddet yöntemiyle lognormal hizmet süresi üretimi"),
-    ("Simulasyon", "Madde 6 – Simülasyon tablosu (500 çağrı, c temsilci)"),
+    ("Simulasyon", f"Madde 6 – Simülasyon tablosu ({M.N_CALLS} çağrı, c temsilci)"),
+    ("Tekrarlar", "Madde 7 – 30 bağımsız tekrar ve temsilci senaryoları (Excel Veri Tablosu)"),
     ("Analiz", "Madde 7 – Sistem analizi, teorik karşılaştırma, senaryo analizi"),
 ]
 for k, v in guide:
@@ -393,13 +394,20 @@ put(ws, "A1", "RASGELE SAYI ÜRETİMİ – Karma Doğrusal Eşlik Üreteci (LCG)
 kv(ws, 3, "a (çarpan)", M.LCG_A, "0", F_IN, FILL_IN)
 kv(ws, 4, "c (artım)", M.LCG_C, "0", F_IN, FILL_IN)
 kv(ws, 5, "m (modül) = 2^32", M.LCG_M, "0", F_IN, FILL_IN)
-kv(ws, 6, "X0 (tohum)", M.LCG_X0, "0", F_IN, FILL_IN)
+kv(ws, 6, "X0 (tohum)", M.LCG_X0, "0", F_IN, FILL_IN, note="Değiştirilebilir")
+kv(ws, 7, "Kullanılan X0", '=IF(Tekrarlar!$C$5="",B6,Tekrarlar!$C$5)', "0", F_N,
+   note="Tekrarlar sayfasındaki Veri Tablosu farklı tohumlar denerken burayı geçici olarak değiştirir")
 put(ws, "A8", "X(i) = (a·X(i−1) + c) mod m,   R(i) = X(i)/m.   Parametreler Numerical Recipes (Press vd.) önerisidir; "
               "c tek ve a−1 4'e bölünebildiği için tam periyot m = 2^32 elde edilir (Hull–Dobell). "
               "mod işlemi Excel hassasiyeti için  y − m·INT(y/m)  ile yapılmıştır.", F_NOTE)
 header(ws, 10, 1, ["i", "a·X(i−1) + c", "X(i)", "R(i)"])
 put(ws, "A11", 0, border=True)
 put(ws, "C11", "=$B$6", fmt="0", border=True)
+header(ws, 10, 6, ["a·X(i−1) + c", "X(i) simülasyon", "R(i) simülasyon"])
+put(ws, "G11", "=$B$7", fmt="0", border=True)
+for col, wd in (("E", 3), ("F", 22), ("G", 16), ("H", 16)):
+    ws.column_dimensions[col].width = wd
+put(ws, "F9", "F–H: simülasyonun kullandığı akış (Kullanılan X0). Normalde B–D ile aynıdır; yalnızca Tekrarlar sayfasındaki Veri Tablosu farklı tohum denerken ayrışır, böylece Kolmogorov testi yeniden hesaplanmaz.", F_NOTE)
 L0 = 12
 for i in range(1, M.N_RANDOM + 1):
     rr = L0 + i - 1
@@ -407,8 +415,12 @@ for i in range(1, M.N_RANDOM + 1):
     ws.cell(rr, 2, f"=$B$3*C{rr-1}+$B$4").number_format = "0"
     ws.cell(rr, 3, f"=B{rr}-$B$5*INT(B{rr}/$B$5)").number_format = "0"
     ws.cell(rr, 4, f"=C{rr}/$B$5").number_format = "0.000000"
+    ws.cell(rr, 6, f"=$B$3*G{rr-1}+$B$4").number_format = "0"
+    ws.cell(rr, 7, f"=F{rr}-$B$5*INT(F{rr}/$B$5)").number_format = "0"
+    ws.cell(rr, 8, f"=G{rr}/$B$5").number_format = "0.000000"
 ws.freeze_panes = "A11"
-LR = lambda i: f"LCG!$D${L0 + i - 1}"  # noqa: E731
+LR = lambda i: f"LCG!$D${L0 + i - 1}"  # noqa: E731  (temel akış – Kolmogorov)
+LS = lambda i: f"LCG!$H${L0 + i - 1}"  # noqa: E731  (simülasyon akışı)
 
 # ================================================================ Kolmogorov
 ws = wb.create_sheet("Kolmogorov")
@@ -439,9 +451,9 @@ kv(ws, 8, "D kritik", f"=1.36/SQRT({N1})", "0.0000", lc="I", vc="K", nc="M")
 kv(ws, 9, "KARAR", '=IF(K7<K8,"H0 KABUL – düzgün","H0 RED")', font=F_B, fill=FILL_RES, lc="I", vc="K", nc="M")
 ws.merge_cells("I5:J5"); ws.merge_cells("I6:J6"); ws.merge_cells("I7:J7"); ws.merge_cells("I8:J8"); ws.merge_cells("I9:J9")
 ws.merge_cells("K9:N9")
-put(ws, "I12", f"B) Üretilen tüm N = {M.N_RANDOM} sayı", F_S)
+put(ws, "I12", f"B) İlk N = {M.KS_N} sayı", F_S)
 header(ws, 13, 9, ["i", "Sıralı R(i)", "i/N − R(i)", "R(i) − (i−1)/N"])
-N2 = M.N_RANDOM
+N2 = M.KS_N
 for i in range(1, N2 + 1):
     rr = 13 + i
     ws.cell(rr, 9, i)
@@ -465,7 +477,7 @@ ws.column_dimensions["A"].width = 30
 ws.column_dimensions["B"].width = 14
 ws.column_dimensions["C"].width = 18
 put(ws, "A1", "RASGELE DEĞİŞKEN ÜRETİMİ (1) – TERS DÖNÜŞÜM: ÜSTEL GELİŞ ARASI SÜRE", F_T)
-put(ws, "A2", "F(x) = 1 − e^(−λx) = R  ⇒  x = −(1/λ)·ln(1 − R) = −x̄·ln(1 − R).   R sayıları LCG sayfasındaki 1.–500. sayılardır.", F_NOTE)
+put(ws, "A2", "F(x) = 1 − e^(−λx) = R  ⇒  x = −(1/λ)·ln(1 − R) = −x̄·ln(1 − R).   R sayıları LCG sayfasındaki simülasyon akışının (H sütunu) " f"1.–{M.N_CALLS}. sayılarıdır.", F_NOTE)
 kv(ws, 4, "Ortalama geliş arası x̄ = 1/λ (sn)", "=Gelis_KiKare!B5", "0.0000", F_LINK)
 kv(ws, 5, "Üretilen değerlerin ortalaması", f"=AVERAGE(C10:C{9+M.N_CALLS})", "0.00")
 kv(ws, 6, "Üretilen değerlerin std. sapması", f"=STDEV(C10:C{9+M.N_CALLS})", "0.00", note="Üstelde std ≈ ortalama")
@@ -473,7 +485,7 @@ header(ws, 9, 1, ["Çağrı i", "R(i)", "Geliş arası A(i) (sn)"])
 for i in range(1, M.N_CALLS + 1):
     rr = 9 + i
     ws.cell(rr, 1, i)
-    ws.cell(rr, 2, f"={LR(i)}").number_format = "0.000000"
+    ws.cell(rr, 2, f"={LS(i)}").number_format = "0.000000"
     ws.cell(rr, 3, f"=-$B$4*LN(1-B{rr})").number_format = "0.00"
 ws.freeze_panes = "A10"
 
@@ -509,13 +521,13 @@ for j in range(1, M.N_TRIALS + 1):
     base = M.N_CALLS + 3 * (j - 1)
     ws.cell(rr, 1, j)
     for k in range(3):
-        ws.cell(rr, 2 + k, f"={LR(base + k + 1)}").number_format = "0.0000"
+        ws.cell(rr, 2 + k, f"={LS(base + k + 1)}").number_format = "0.0000"
     ws.cell(rr, 5, f"=-LN(1-B{rr})").number_format = "0.0000"
     # Excel'de tekli eksi üs almadan önce uygulanır: -(x)^2 = +x². Bu yüzden -((x)^2) yazılır.
     ws.cell(rr, 6, f"=EXP(-((E{rr}-1)^2)/2)").number_format = "0.0000"
     ws.cell(rr, 7, f"=IF(C{rr}<=F{rr},1,0)")
     ws.cell(rr, 8, f"=IF(D{rr}<0.5,-E{rr},E{rr})").number_format = "0.0000"
-    ws.cell(rr, 9, f"=SUM($G$16:G{rr})")
+    ws.cell(rr, 9, f"=G{rr}" if j == 1 else f"=I{rr-1}+G{rr}")
     ws.cell(rr, 10, f'=IF(G{rr}=1,EXP($B$8+$B$9*H{rr}),"")').number_format = "0.00"
 ws.freeze_panes = "A16"
 KR_I = f"Kabul_Red!$I$16:$I${15+M.N_TRIALS}"
@@ -533,6 +545,9 @@ dv = DataValidation(type="whole", operator="between", formula1="1", formula2="10
 ws.add_data_validation(dv)
 dv.add("B3")
 put(ws, "C3", "← değiştirilebilir (1–10)", F_NOTE)
+put(ws, "A4", "Kullanılan c", F_B, border=True)
+put(ws, "B4", '=IF(Tekrarlar!$C$4="",B3,Tekrarlar!$C$4)', F_N, "0", border=True)
+put(ws, "C4", "Tekrarlar sayfasındaki Veri Tablosu senaryo denerken burayı geçici olarak değiştirir", F_NOTE)
 put(ws, "E3", "Başlama = max(Geliş, en erken boşalan temsilcinin zamanı);  Bekleme = Başlama − Geliş;  "
               "Bitiş = Başlama + Hizmet.  M–V sütunları her çağrıdan sonra temsilcilerin boşalacağı zamandır ("
               "\"–\" = devre dışı temsilci).", F_NOTE)
@@ -551,7 +566,7 @@ put(ws, f"D{r}", 0, F_N, "0.00")
 put(ws, f"F{r}", "başlangıç", F_NOTE)
 for k in range(1, M.MAX_AGENTS + 1):
     col = get_column_letter(12 + k)
-    put(ws, f"{col}{r}", f"=IF({col}$5<=$B$3,0,1E+12)", F_N, FREE_FMT)
+    put(ws, f"{col}{r}", f"=IF({col}$5<=$B$4,0,1E+12)", F_N, FREE_FMT)
 S0 = S_H + 2
 for i in range(1, M.N_CALLS + 1):
     rr = S0 + i - 1
@@ -561,13 +576,15 @@ for i in range(1, M.N_CALLS + 1):
         2: f"=Ters_Donusum!B{9+i}",
         3: f"=Ters_Donusum!C{9+i}",
         4: f"=D{p}+C{rr}",
-        5: f"=INDEX({KR_J},MATCH(A{rr},{KR_I},0))",
+        # i. kabul edilen değer: kümülatif kabul sayısının i−1 olduğu son satırın bir altı (ikili arama)
+        5: f"=INDEX({KR_J},IFERROR(MATCH(A{rr}-1,{KR_I},1),0)+1)",
         6: f"=MATCH(MIN(M{p}:V{p}),M{p}:V{p},0)",
         7: f"=MAX(D{rr},MIN(M{p}:V{p}))",
         8: f"=G{rr}-D{rr}",
         9: f"=G{rr}+E{rr}",
         10: f"=I{rr}-D{rr}",
-        11: f'=COUNTIF(G${S_H+1}:G{p},">"&D{rr})',
+        # FIFO'da başlama zamanları artan sıradadır: kuyruktaki = önceki çağrı sayısı − gelişten önce başlayanlar
+        11: 0 if i == 1 else f"=(A{rr}-1)-IFERROR(MATCH(D{rr},G${S0}:G{p},1),0)",
         12: f"=IF(H{rr}>0,1,0)",
     }
     fm = {2: "0.0000", 3: "0.00", 4: "0.00", 5: "0.00", 7: "0.00", 8: "0.00", 9: "0.00", 10: "0.00"}
@@ -590,11 +607,11 @@ ws.column_dimensions["A"].width = 44
 for col, wd in zip("BCDEFGHIJ", [16, 16, 16, 16, 16, 16, 16, 14, 14]):
     ws.column_dimensions[col].width = wd
 put(ws, "A1", "SİSTEMİN ANALİZİ", F_T)
-put(ws, "A3", "A) Simülasyon Sonuçları (Simulasyon sayfası, tek koşu)", F_S)
+put(ws, "A3", "A) Simülasyon Sonuçları (Simulasyon sayfası, tek koşu – 30 tekrar için Tekrarlar sayfası)", F_S)
 put(ws, "B4", "Değer", F_B, align=CENTER)
 put(ws, "C4", "Birim / açıklama", F_B)
 A = [
-    ("Temsilci sayısı c", "=Simulasyon!B3", "0", "kişi"),
+    ("Temsilci sayısı c", "=Simulasyon!B4", "0", "kişi"),
     ("Simüle edilen çağrı sayısı N", f"=COUNT({SR('A')})", "0", "çağrı"),
     ("Simülasyon süresi T (son hizmet bitişi)", f"=MAX({SR('I')})", "#,##0.0", "sn"),
     ("Ortalama geliş arası süre", f"=AVERAGE({SR('C')})", "0.00", "sn"),
@@ -609,7 +626,8 @@ A = [
     ("En uzun kuyruk (gelişte görülen)", f"=MAX({SR('K')})", "0", "çağrı"),
     ("Temsilci doluluk oranı ρ = ΣS / (c·T)", f"=SUM({SR('E')})/(B5*B7)", "0.0%", "ortalama meşguliyet"),
     ("Hizmet seviyesi: 20 sn içinde cevaplanan", f'=COUNTIF({SR("H")},"<=20")/B6', "0.0%", "sektör hedefi tipik olarak %80"),
-    ("Little yasası kontrolü: λ·W", "=(B6/B7)*B14", "0.000", "≈ L olmalı"),
+    ("Kontrol (PASTA): gelişte görülen ort. kuyruk", f"=AVERAGE({SR('K')})", "0.000",
+     "Poisson gelişler zaman ortalamasını görür: Lq (B15) ile yakın olmalı"),
 ]
 for j, (lab, fml, fmt, unit) in enumerate(A):
     rr = 5 + j
@@ -681,44 +699,47 @@ G = [
 for j, (lab, fml, fmt) in enumerate(G):
     kv(ws, G0 + j, lab, fml, fmt)
 
-# --- senaryo analizi (Python tekrarları)
+# --- senaryo analizi: Tekrarlar sayfasındaki Excel Veri Tablolarından
 ia_mean = M.ia_test(w.ia.dropna().values)["mean"]
 svv = w.sv.dropna().values
 st = M.sv_test(svv)
 mu, sig = st["mu"], st["sig"]
 _, Rr = M.lcg()
 iav, sv_gen, _ = M.variates(Rr, ia_mean, mu, sig)
+lam = 1 / ia_mean
+mrate = 1 / math.exp(mu + sig ** 2 / 2)
+CS = list(range(6, 11))
+TK_SUM0 = 87  # Tekrarlar özet tablosunun ilk satırı (c = 6)
 r = G0 + len(G) + 1
-put(ws, f"A{r}", "E) Senaryo Analizi – temsilci sayısının etkisi (30 bağımsız tekrar, her biri 500 çağrı)", F_S)
-put(ws, f"A{r+1}", "Bu tablo kod/model.py ile hesaplanmıştır: aynı LCG, ters dönüşüm, kabul-red ve simülasyon mantığı; "
-                   "her tekrar farklı X0 tohumu kullanır (X0 = 12345 + 7919·r). ± değerleri %95 güven aralığı yarı genişliğidir. "
-                   "Tek koşu sütunu Simulasyon sayfasıyla (X0 = 12345) aynı rasgele sayılardır.", F_NOTE)
+put(ws, f"A{r}", f"E) Senaryo Analizi – temsilci sayısının etkisi (30 bağımsız tekrar, her biri {M.N_CALLS} çağrı)", F_S)
+put(ws, f"A{r+1}", "Değerler Tekrarlar sayfasındaki Excel Veri Tablolarından gelir: model her c ve her tohum (X0 = 12345 + 7919·r) "
+                   "için yeniden hesaplanır. ± değerleri %95 güven aralığı yarı genişliğidir. Tek koşu sütunu Simulasyon "
+                   "sayfasıyla (X0 = 12345) aynı rasgele sayılardır. Veri Tabloları F9 ile güncellenir.", F_NOTE)
 ws.merge_cells(f"A{r+1}:I{r+1}")
 ws[f"A{r+1}"].alignment = WRAP
 ws.row_dimensions[r + 1].height = 40
 SC = r + 2
-header(ws, SC, 1, ["Temsilci sayısı c", "Wq ort. (sn)", "Wq ±%95 GA", "P(W>0)", "Doluluk ρ",
-                   "20 sn hizmet seviyesi", "Lq (çağrı)", "Tek koşu Wq (sn)", "Erlang C Wq (sn)"])
-lam = 1 / ia_mean
-mrate = 1 / math.exp(mu + sig ** 2 / 2)
-scen = []
-for j, c in enumerate(range(6, 11)):
+header(ws, SC, 1, ["Temsilci sayısı c", "Wq ort. (sn)", "Wq ±%95 GA", "P(W>0)", "Doluluk ρ (teorik)",
+                   "20 sn hizmet seviyesi", "Tek koşu Wq (sn)", "Erlang C Wq (sn)"])
+for j, c in enumerate(CS):
     rr = SC + 1 + j
-    rep = M.replications(ia_mean, mu, sig, c)
+    tr_ = TK_SUM0 + j
+    cells = [("A", f"=Tekrarlar!A{tr_}", "0"), ("B", f"=Tekrarlar!B{tr_}", "0.0"), ("C", f"=Tekrarlar!C{tr_}", "0.0"),
+             ("D", f"=Tekrarlar!D{tr_}", "0.0%"), ("E", f"=Tekrarlar!F{tr_}", "0.0%"), ("F", f"=Tekrarlar!E{tr_}", "0.0%"),
+             ("G", f"=Tekrarlar!H{tr_}", "0.0"), ("H", f"=Tekrarlar!G{tr_}", "0.0")]
+    for col, fml, fm in cells:
+        put(ws, f"{col}{rr}", fml, F_LINK, fm, border=True, align=Alignment(horizontal="right"))
+scen = []
+for c in CS:
+    rep_ = M.replications(ia_mean, mu, sig, c)
     one = M.simulate(iav, sv_gen, c)
     ec = M.erlang_c(lam, mrate, c)[1] if lam / mrate < c else None
-    scen.append((c, rep, one, ec))
-    vals = [c, rep["Wq"][0], rep["Wq"][1], rep["Pw"][0], rep["util"][0], rep["SL20"][0], rep["Lq"][0], one["Wq"],
-            ec if ec is not None else "kararsız (ρ≥1)"]
-    fmts = ["0", "0.0", "0.0", "0.0%", "0.0%", "0.0%", "0.00", "0.0", "0.0"]
-    for k, (v, fm) in enumerate(zip(vals, fmts)):
-        put(ws, f"{get_column_letter(k+1)}{rr}", float(v) if not isinstance(v, str) else v, F_IN, fm, border=True,
-            align=Alignment(horizontal="right") if isinstance(v, str) else None)
+    scen.append((c, rep_, one, ec))
 SCE = SC + 5
 ch = BarChart()
-ch.add_data(Reference(ws, min_col=2, min_row=SC, max_row=SCE), titles_from_data=True)
-ch.set_categories(Reference(ws, min_col=1, min_row=SC + 1, max_row=SCE))
-chart_style(ch, "Temsilci sayısına göre ortalama bekleme (30 tekrar ortalaması)", "Temsilci sayısı c", "Wq (sn)")
+ch.add_data(Reference(ws, min_col=2, min_row=SC + 2, max_row=SCE))
+ch.set_categories(Reference(ws, min_col=1, min_row=SC + 2, max_row=SCE))
+chart_style(ch, "Ortalama bekleme, 30 tekrar (c = 6 kararsız, grafikte yok)", "Temsilci sayısı c", "Wq (sn)")
 ch.legend = None
 ws.add_chart(ch, f"K{TH-1}")
 
@@ -745,8 +766,12 @@ comments = [
     f"değişmesi (mola, vardiya), öncelikli müşterilere 1,5 dk avantaj verilmesi ve %{100*real_ab:.0f} terk. Bunlar modelde yoktur.",
     f"• Teorik değerler (Erlang C ≈ {c8[3]:.0f} sn, M/G/c yaklaşımı ≈ {mgc8:.0f} sn) 8 temsilcili simülasyonun %95 güven aralığı içindedir. "
     "Simülasyon ile kuyruk teorisi tutarlıdır.",
-    f"• Simulasyon sayfasındaki tek koşu (Wq ≈ {c8[2]['Wq']:.0f} sn) güven aralığının dışındadır. Tek bir koşuyla karar vermek yanıltıcı olabilir; "
-    "bu nedenle senaryo karşılaştırmasında 30 tekrar kullanılmıştır.",
+    (f"• Simulasyon sayfasındaki tek koşu (Wq ≈ {c8[2]['Wq']:.0f} sn) 30 tekrarın güven aralığı içindedir; yine de tek koşu "
+     if abs(c8[2]['Wq'] - c8[1]['Wq'][0]) <= c8[1]['Wq'][1] else
+     f"• Simulasyon sayfasındaki tek koşu (Wq ≈ {c8[2]['Wq']:.0f} sn) güven aralığının dışındadır; ")
+    + "rasgelelik içerdiğinden kararlar 30 tekrarın ortalamasına ve güven aralığına dayandırılmıştır.",
+    f"• Model kontrolü (PASTA): Poisson gelişlerin gördüğü ortalama kuyruk ({c8[2]['pasta']:.2f}) zaman ortalaması "
+    f"Lq ({c8[2]['Lq']:.2f}) ile neredeyse aynıdır; simülasyon mantığı tutarlıdır.",
     "• Öneri: sabah yoğun saatlerinde en az 9 temsilci planlanmalı; %80/20 hizmet seviyesi kesin hedefse 10 temsilci gereklidir.",
 ]
 for j, t in enumerate(comments):
@@ -755,10 +780,107 @@ for j, t in enumerate(comments):
     put(ws, f"A{rr}", t, F_N, align=WRAP)
     ws.row_dimensions[rr].height = 30
 
+# ================================================================ Tekrarlar (Excel Veri Tabloları)
+# Tablolar kod/excel_recalc.ps1 tarafından Excel'de oluşturulur (Range.Table); burada yerleşim ve özetler kurulur.
+ws = wb.create_sheet("Tekrarlar")
+ws.column_dimensions["A"].width = 16
+for k in range(2, 22):
+    ws.column_dimensions[get_column_letter(k)].width = 11
+put(ws, "A1", "TEKRARLAR ve SENARYO ANALİZİ – Excel Veri Tablosu (Durum Çözümlemesi)", F_T)
+put(ws, "A2", f"Excel her satırda tohumu (X0), iki yönlü tablolarda ayrıca temsilci sayısını (c) aşağıdaki boş girdi hücrelerine "
+              f"koyup tüm modeli ({M.N_CALLS} çağrı) yeniden hesaplar. Hesap modu 'Veri tabloları dışında otomatik' olduğundan "
+              "tablolar F9 ile güncellenir.", F_NOTE)
+put(ws, "A4", "c girdisi", F_B, border=True)
+put(ws, "B4", "tablo girdisi", F_NOTE)
+put(ws, "C4", None, fill=PatternFill("solid", fgColor="EDEDED"), border=True)
+put(ws, "D4", "← boş bırakın (Veri Tablosu kullanır)", F_NOTE)
+put(ws, "A5", "X0 girdisi", F_B, border=True)
+put(ws, "B5", "tablo girdisi", F_NOTE)
+put(ws, "C5", None, fill=PatternFill("solid", fgColor="EDEDED"), border=True)
+put(ws, "D5", "← boş bırakın (Veri Tablosu kullanır)", F_NOTE)
+SEEDS = M.REP_SEEDS
+NR = len(SEEDS)
+
+put(ws, "A7", "A) Mevcut c için 30 bağımsız tekrar (c = Simulasyon sayfasındaki değer)", F_S)
+header(ws, 8, 1, ["Tekrar r", "X0 (tohum)", "Wq (sn)", "P(W>0)", "Doluluk ρ", "20 sn SL", "Lq", "W (sn)"])
+put(ws, "A9", "temel koşu →", F_NOTE)
+for col, ref, fm in (("C", "B10", "0.0"), ("D", "B11", "0.0%"), ("E", "B18", "0.0%"), ("F", "B19", "0.0%"),
+                     ("G", "B15", "0.000"), ("H", "B14", "0.0")):
+    put(ws, f"{col}9", f"=Analiz!{ref}", F_LINK, fm, FILL_SUB, border=True)
+for j, x0 in enumerate(SEEDS):
+    rr = 10 + j
+    put(ws, f"A{rr}", j, F_N, align=CENTER)
+    put(ws, f"B{rr}", x0, F_IN, "0", border=True)
+    for col, fm in zip("CDEFGH", ["0.0", "0.0%", "0.0%", "0.0%", "0.000", "0.0"]):
+        ws[f"{col}{rr}"].number_format = fm
+        ws[f"{col}{rr}"].border = BOX
+R1A, R1B = 10, 10 + NR - 1
+for k, (lab, fn) in enumerate((("Ortalama", "AVERAGE"), ("Std. sapma", "STDEV"))):
+    rr = R1B + 2 + k
+    put(ws, f"B{rr}", lab, F_B)
+    for col, fm in zip("CDEFGH", ["0.0", "0.0%", "0.0%", "0.0%", "0.000", "0.0"]):
+        put(ws, f"{col}{rr}", f"={fn}({col}{R1A}:{col}{R1B})", F_B if k == 0 else F_N, fm, FILL_RES if k == 0 else None, border=True)
+rr = R1B + 4
+put(ws, f"B{rr}", "%95 GA ±", F_B)
+for col, fm in zip("CDEFGH", ["0.0", "0.0%", "0.0%", "0.0%", "0.000", "0.0"]):
+    put(ws, f"{col}{rr}", f"=TINV(0.05,{NR}-1)*{col}{R1B+3}/SQRT({NR})", F_N, fm, border=True)
+
+# iki yönlü tablolar: satır = tohum, sütun = c
+put(ws, "A47", "B) Temsilci sayısı senaryoları – her c için aynı 30 tohum (iki yönlü Veri Tabloları)", F_S)
+BLOCKS = [("Wq (sn)", "B", "B10", "0.0"), ("P(W>0)", "I", "B11", "0.0%"), ("20 sn hizmet seviyesi", "P", "B19", "0.0%")]
+for title, c0, ref, fm in BLOCKS:
+    ci = ws[f"{c0}1"].column
+    put(ws, f"{c0}48", title, F_B)
+    put(ws, f"{c0}49", f"=Analiz!{ref}", F_LINK, fm, FILL_SUB, border=True)
+    for k, c in enumerate(CS):
+        put(ws, f"{get_column_letter(ci+1+k)}49", c, F_HDR, "0", FILL_HDR, border=True, align=CENTER)
+    for j, x0 in enumerate(SEEDS):
+        put(ws, f"{c0}{50+j}", x0, F_IN, "0", border=True)
+        for k in range(len(CS)):
+            cell = ws[f"{get_column_letter(ci+1+k)}{50+j}"]
+            cell.number_format, cell.border = fm, BOX
+    for k in range(len(CS)):
+        col = get_column_letter(ci + 1 + k)
+        put(ws, f"{col}81", f"=AVERAGE({col}50:{col}79)", F_B, fm, FILL_RES, border=True)
+        put(ws, f"{col}82", f"=TINV(0.05,{NR}-1)*STDEV({col}50:{col}79)/SQRT({NR})", F_N, fm, border=True)
+    put(ws, f"{get_column_letter(ci-1) if ci > 1 else 'A'}81", "Ortalama", F_B)
+    put(ws, f"{get_column_letter(ci-1) if ci > 1 else 'A'}82", "%95 GA ±", F_B)
+
+# özet tablo + Erlang C (her c için)
+put(ws, "A85", "C) Özet – temsilci sayısına göre performans", F_S)
+header(ws, 86, 1, ["Temsilci c", "Wq ort. (sn)", "Wq ±%95 GA", "P(W>0)", "20 sn SL", "Doluluk ρ = a/c",
+                   "Erlang C Wq (sn)", "Tek koşu Wq (X0=12345)"])
+LAM_, MU_, A_ = f"Analiz!$B${TH}", f"Analiz!$B${TH+2}", f"Analiz!$B${TH+3}"
+for k in range(M.MAX_AGENTS):
+    put(ws, f"{get_column_letter(10+k)}86", f"k={k}", F_HDR, fill=FILL_HDR, border=True, align=CENTER)
+put(ws, "J85", "Erlang C yardımcı tablo: a^k/k! (k < c)", F_NOTE)
+for j, c in enumerate(CS):
+    rr = 87 + j
+    colW, colP, colS = get_column_letter(3 + j), get_column_letter(10 + j), get_column_letter(17 + j)
+    put(ws, f"A{rr}", c, F_B, "0", border=True, align=CENTER)
+    put(ws, f"B{rr}", f"={colW}81", F_N, "0.0", FILL_RES, border=True)
+    put(ws, f"C{rr}", f"={colW}82", F_N, "0.0", border=True)
+    put(ws, f"D{rr}", f"={colP}81", F_N, "0.0%", border=True)
+    put(ws, f"E{rr}", f"={colS}81", F_N, "0.0%", border=True)
+    put(ws, f"F{rr}", f"={A_}/A{rr}", F_N, "0.0%", border=True)
+    for k in range(M.MAX_AGENTS):
+        put(ws, f"{get_column_letter(10+k)}{rr}", f"=IF({k}<$A{rr},{A_}^{k}/FACT({k}),0)", F_N, "0.000", border=True)
+    top = f"{A_}^A{rr}/FACT(A{rr})/(1-F{rr})"
+    put(ws, f"G{rr}", f'=IF(F{rr}<1,({top})/(SUM(J{rr}:S{rr})+{top})/(A{rr}*{MU_}-{LAM_}),"kararsız")', F_N, "0.0",
+        border=True, align=Alignment(horizontal="right"))
+    put(ws, f"H{rr}", f"={colW}50", F_N, "0.0", border=True)
+ch = BarChart()
+ch.add_data(Reference(ws, min_col=2, min_row=88, max_row=91))
+ch.set_categories(Reference(ws, min_col=1, min_row=88, max_row=91))
+chart_style(ch, "Ortalama kuyrukta bekleme, 30 tekrar (c = 6 kararsız, grafikte yok)", "Temsilci sayısı c", "Wq (sn)")
+ch.legend = None
+ws.add_chart(ch, "J3")
+ws.freeze_panes = "A6"
+
 # ---------------------------------------------------------------- kaydet
 for s in wb.worksheets:
     s.sheet_view.showGridLines = s.title not in ("Senaryo",)
 wb.calculation.fullCalcOnLoad = True
 wb.save(OUT)
 print("kaydedildi:", OUT)
-print("IA_RES", IA_RES, "SV_RES", SV_RES, "S0", S0, "SE", SE, "TH", TH, "G0", G0, "SC", SC)
+print("IA_RES", IA_RES, "SV_RES", SV_RES, "S0", S0, "SE", SE, "TH", TH, "G0", G0, "SC", SC, "TK_SUM0", TK_SUM0)
