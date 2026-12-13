@@ -755,7 +755,7 @@ real_sl = (ag.q_time <= 20).mean()
 real_ab = (w.outcome == "HANG").mean()
 mgc8 = M.erlang_c(lam, mrate, 8)[1] * ((np.std(w.ia.dropna(), ddof=1) / ia_mean) ** 2 + math.exp(sig ** 2) - 1) / 2
 comments = [
-    f"• 8 temsilci ile trafik yoğunluğu a ≈ {lam/mrate:.2f} Erlang, kullanım oranı ρ ≈ %{100*lam/mrate/8:.0f}. Sistem kararlıdır ancak yoğundur: "
+    f"• 8 temsilci ile trafik yoğunluğu a ≈ {lam/mrate:.2f}".replace(".", ",") + f" Erlang, kullanım oranı ρ ≈ %{100*lam/mrate/8:.0f}. Sistem kararlıdır ancak yoğundur: "
     f"30 tekrarda ortalama bekleme ≈ {c8[1]['Wq'][0]:.0f} ± {c8[1]['Wq'][1]:.0f} sn ve çağrıların yaklaşık %{100*c8[1]['Pw'][0]:.0f} kadarı kuyrukta bekliyor.",
     f"• 20 sn hizmet seviyesi 8 temsilciyle ≈ %{100*c8[1]['SL20'][0]:.0f} düzeyindedir; çağrı merkezlerinde yaygın olan %80/20 hedefinin altında kalır.",
     f"• 9 temsilciye çıkmak ortalama beklemeyi ≈ {c9[1]['Wq'][0]:.0f} sn'ye düşürür (≈ %{100*(1-c9[1]['Wq'][0]/c8[1]['Wq'][0]):.0f} azalma). "
@@ -770,8 +770,8 @@ comments = [
      if abs(c8[2]['Wq'] - c8[1]['Wq'][0]) <= c8[1]['Wq'][1] else
      f"• Simulasyon sayfasındaki tek koşu (Wq ≈ {c8[2]['Wq']:.0f} sn) güven aralığının dışındadır; ")
     + "rasgelelik içerdiğinden kararlar 30 tekrarın ortalamasına ve güven aralığına dayandırılmıştır.",
-    f"• Model kontrolü (PASTA): Poisson gelişlerin gördüğü ortalama kuyruk ({c8[2]['pasta']:.2f}) zaman ortalaması "
-    f"Lq ({c8[2]['Lq']:.2f}) ile neredeyse aynıdır; simülasyon mantığı tutarlıdır.",
+    f"• Model kontrolü (PASTA): Poisson gelişlerin gördüğü ortalama kuyruk ({c8[2]['pasta']:.2f}".replace(".", ",") + f") zaman ortalaması "
+    f"Lq ({c8[2]['Lq']:.2f}".replace(".", ",") + f") ile neredeyse aynıdır; simülasyon mantığı tutarlıdır.",
     "• Öneri: sabah yoğun saatlerinde en az 9 temsilci planlanmalı; %80/20 hizmet seviyesi kesin hedefse 10 temsilci gereklidir.",
 ]
 for j, t in enumerate(comments):

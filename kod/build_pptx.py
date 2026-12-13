@@ -437,7 +437,7 @@ for j, (title, color, lines) in enumerate([
         [("2) U₂ ≤ e^(−(Y−1)²/2) ise kabul", {"bold": True})],
         [("3) U₃ < 0,5 ise Z = −Y, değilse Z = Y", {"bold": True})],
         [("4) S = e^(μ + σZ)", {"bold": True})],
-        f"Kabul: {ACC.sum()} / {M.N_TRIALS} = {pct(ACC.mean(),1)} (teorik 1/c = {pct(1/math.sqrt(2*math.e/math.pi),1)})",
+        f"Kabul: {tr(int(ACC.sum()),0)} / {tr(M.N_TRIALS,0)} = {pct(ACC.mean(),1)} (teorik 1/c = {pct(1/math.sqrt(2*math.e/math.pi),1)})",
         f"Ortalama S = {tr(SVV.mean(),1)} sn (teorik {tr(ES,1)} sn)"]),
 ]):
     x0 = 0.6 + j * 6.25
@@ -515,7 +515,7 @@ s = content_slide(7, "Bir temsilci fark yaratır: senaryo analizi",
 cd = CategoryChartData()
 cs = [7, 8, 9, 10]
 cd.categories = [f"{c} temsilci" for c in cs]
-cd.add_series("Ortalama bekleme (sn)", [round(SCEN[c]["Wq"][0], 1) for c in cs])
+cd.add_series("Ortalama bekleme (sn)", [round(SCEN[c]["Wq"][0], 2) for c in cs])
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.5), Inches(6.9), Inches(5.4), cd)
 ch = gf.chart
 style_chart(ch, legend=False)
@@ -536,10 +536,12 @@ ch.has_title = True
 ch.chart_title.text_frame.text = "Ortalama kuyrukta bekleme, 30 tekrar"
 ch.chart_title.text_frame.paragraphs[0].runs[0].font.size = Pt(14)
 ch.chart_title.text_frame.paragraphs[0].runs[0].font.color.rgb = MUTED
-hdr = ("c", "P(W>0)", "Doluluk", "20 sn SL", "Lq")
-rows = [hdr] + [(str(c), pct(SCEN[c]["Pw"][0]), pct(SCEN[c]["util"][0]), pct(SCEN[c]["SL20"][0]), tr(SCEN[c]["Lq"][0]))
-                for c in cs]
+hdr = ("c", "Wq ± GA (sn)", "P(W>0)", "20 sn SL", "ρ = a/c")
+rows = [hdr] + [(str(c), f"{tr(SCEN[c]['Wq'][0],0)} ± {tr(SCEN[c]['Wq'][1],0)}", pct(SCEN[c]["Pw"][0]), pct(SCEN[c]["SL20"][0]),
+                 pct(LAM * ES / c)) for c in cs]
 tbl = s.shapes.add_table(len(rows), 5, Inches(7.85), Inches(1.6), Inches(4.9), Inches(0.5 * len(rows))).table
+for j_, wd in enumerate([0.6, 1.55, 0.92, 0.92, 0.91]):
+    tbl.columns[j_].width = Inches(wd)
 for i, row in enumerate(rows):
     for j, v in enumerate(row):
         cell = tbl.cell(i, j)
@@ -562,7 +564,7 @@ s = content_slide(7, "Model doğrulama: teori ve gerçek veri",
                   f"ortalama bekleme {tr(REAL_WQ,0)} sn; 8 ve 9 temsilci sonuçlarının arasında. Gerçek sistemde %13 terk var.")
 cd = CategoryChartData()
 cd.categories = ["Simülasyon\nc = 8", "Erlang C\nM/M/8", "M/G/8\nyaklaşım", "Simülasyon\nc = 9", "Gerçek sistem\n(veri)"]
-cd.add_series("Wq (sn)", [round(SCEN[8]["Wq"][0], 1), round(EC[8][1], 1), round(MGC8, 1), round(SCEN[9]["Wq"][0], 1), round(REAL_WQ, 1)])
+cd.add_series("Wq (sn)", [round(SCEN[8]["Wq"][0], 2), round(EC[8][1], 2), round(MGC8, 2), round(SCEN[9]["Wq"][0], 2), round(REAL_WQ, 2)])
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.5), Inches(7.4), Inches(5.4), cd)
 ch = gf.chart
 style_chart(ch, legend=False)
