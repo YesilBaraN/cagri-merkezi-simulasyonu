@@ -12,6 +12,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "veri" / "January.txt"
+SUNUM = ROOT / "sunum"  # sunumda gösterilecek dosyalar (pptx ve xlsx)
 
 WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday"]
 T0, T1 = 10 * 3600, 12 * 3600          # 10:00 - 12:00 zaman penceresi

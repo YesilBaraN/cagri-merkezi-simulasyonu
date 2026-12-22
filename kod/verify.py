@@ -8,9 +8,11 @@ from openpyxl import load_workbook
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model as M  # noqa: E402
 
-wb = load_workbook(M.ROOT / "Cagri_Merkezi_Simulasyonu.xlsx", data_only=True)
+# split_excel.py sonrası: Islemler.xlsx (10 sayfa) + Ham_Veri.xlsx (Veri sayfası)
+wb = load_workbook(M.SUNUM / "Islemler.xlsx", data_only=True)
+ham = load_workbook(M.SUNUM / "Ham_Veri.xlsx", data_only=True)
 errs = []
-for ws in wb.worksheets:
+for ws in wb.worksheets + ham.worksheets:
     for row in ws.iter_rows():
         for c in row:
             if isinstance(c.value, str) and c.value.startswith("#"):

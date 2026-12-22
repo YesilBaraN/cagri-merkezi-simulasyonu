@@ -16,7 +16,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model as M  # noqa: E402
 
-OUT = M.ROOT / "Cagri_Merkezi_Simulasyonu.xlsx"
+OUT = M.SUNUM / "Cagri_Merkezi_Simulasyonu.xlsx"
 
 FONT = "Arial"
 F_N = Font(name=FONT, size=10)
