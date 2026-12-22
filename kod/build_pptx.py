@@ -236,8 +236,8 @@ def fill_series(ch, colors):
 
 # ================================================================ slaytlar
 # Kısa sürüm (≈ 7 dk, 10 slayt). Slayttaki cümleler okunarak anlatılabilecek biçimde yazıldı;
-# notlar aynı cümlelerin bağlanmış hâlidir. Kolay kısım (senaryo, veri, sonuçlar) Baran'da,
-# teknik kısım (dağılım testleri, rasgele sayılar, değişken üretimi, simülasyon tablosu) Ertuğrul'da.
+# notlar aynı cümlelerin bağlanmış hâlidir. Sunum peş peşe ikiye bölünür: 1–4 Baran (senaryo, veri,
+# dağılımlar: kolay kısım), 5–10 Ertuğrul (rasgele sayılar, değişken üretimi, simülasyon, sonuçlar).
 r8 = SCEN[8]
 LO8, HI8 = r8["Wq"][0] - r8["Wq"][1], r8["Wq"][0] + r8["Wq"][1]
 SZ = 20  # pano yazı boyutu: arkadan okunabilir
@@ -246,12 +246,12 @@ SZ = 20  # pano yazı boyutu: arkadan okunabilir
 s = new_slide(None, None, "Baran",
               "Merhaba, biz Baran Yeşilyurt ve Ertuğrul Kabaoğlu. Konumuz bir banka çağrı merkezinin simülasyonu. "
               "Gerçek veriyle şu soruya cevap aradık: sabah yoğun saatinde kaç temsilci yeterli? "
-              "Senaryoyu, veriyi ve sonuçları ben; testleri ve simülasyonun nasıl kurulduğunu Ertuğrul anlatacak.")
+              "Senaryoyu, veriyi ve dağılımları ben; rasgele sayıları, simülasyonu ve sonuçları Ertuğrul anlatacak.")
 text(s, 0.85, 2.0, 11.7, 1.3, "Çağrı Merkezi Simülasyonu", 44, NAVY, bold=True)
 text(s, 0.85, 3.3, 11.7, 0.9, "Yoğun saatte kaç temsilci yeterli?", 28, TEXT)
 text(s, 0.85, 4.6, 11.7, 1.9, ["Sistem Simülasyonu · Sakarya Üniversitesi · 2026 Güz · Konu 40",
-                                "Baran Yeşilyurt (G231210078): senaryo, veri, sonuçlar",
-                                "Ertuğrul Kabaoğlu (G231210376): testler, rasgele sayılar, simülasyon tablosu"],
+                                "Baran Yeşilyurt (G231210078): senaryo, veri, dağılımlar",
+                                "Ertuğrul Kabaoğlu (G231210376): rasgele sayılar, simülasyon, sonuçlar"],
      18, GRAY, spacing=8)
 
 # ================================================================ 2. Problem
@@ -292,11 +292,12 @@ panel(s, 0.6, 4.25, 12.15, 2.6, "Kısaca", [
 
 # ================================================================ 4. Dağılımlar
 lg, ex = T_SV["logn"], T_SV["expo"]
-s = new_slide("Gelişler üstel, görüşme süreleri lognormal", "0:50", "Ertuğrul",
+s = new_slide("Gelişler üstel, görüşme süreleri lognormal", "0:50", "Baran",
               "Önce sürelerin hangi dağılıma uyduğunu Ki-kare testiyle bulduk. Soldaki grafik geliş arası süreler: gözlenen ve "
               f"üstel dağılımın beklediği sütunlar neredeyse aynı; ki-kare {tr(T_IA['stat'])}, kritik değer {tr(T_IA['crit'])}; "
               "ki-kare daha küçük, yani üstel kabul. Sağdaki grafik görüşme süreleri. Burada üstel dağılım reddedildi, lognormal kabul edildi: "
-              f"ki-kare {tr(lg['stat'])}, kritik değer {tr(lg['crit'])}. Kural basit: ki-kare kritik değerden küçükse dağılımı kabul ederiz.")
+              f"ki-kare {tr(lg['stat'])}, kritik değer {tr(lg['crit'])}. Kural basit: ki-kare kritik değerden küçükse dağılımı kabul ederiz. "
+              "Buradan sonrasını, yani rasgele sayıları, simülasyonu ve sonuçları Ertuğrul anlatacak.")
 for x0, tt, cats, obs, exp_, lab in [
         (0.6, "Geliş arası süre (sn)", [f"{k*10}" for k in range(M.IA_BINS)], T_IA["obs"], T_IA["exp"], "Üstel beklenen"),
         (6.75, "Görüşme süresi (sn)", [f"{10+50*k}" for k in range(M.SV_BINS)], lg["obs"], lg["exp"], "Lognormal beklenen")]:
@@ -371,7 +372,7 @@ s = new_slide("Simülasyon tablosu: her çağrı bir satır", "0:40", "Ertuğrul
               "Ürettiğimiz sürelerle Excel'de simülasyon tablosunu kurduk. Her çağrı bir satır: geliş zamanı, hizmete başlama, "
               "bekleme ve bitiş. Çağrı en erken boşalan temsilciye gidiyor; temsilcilerin hepsi doluysa bekliyor. İlk çağrılarda "
               f"kimse beklemiyor; {FIRST_WAIT+1}. çağrıda 8 temsilcinin hepsi dolu ve ilk bekleme başlıyor, tabloda renkli satırlar. "
-              f"Tablo {tr(M.N_CALLS,0)} satır ve temsilci sayısı sarı hücreden değiştirilebiliyor. Sonuçları Baran anlatacak.")
+              f"Tablo {tr(M.N_CALLS,0)} satır ve temsilci sayısı sarı hücreden değiştirilebiliyor. Şimdi sonuçlara bakalım.")
 rows = [("Çağrı", "Geliş", "Hizmet", "Temsilci", "Başlama", "Bekleme", "Bitiş")]
 hl = []
 for r_ in pick:
@@ -388,7 +389,7 @@ panel(s, 0.6, 4.65, 12.15, 2.2, "Tablo nasıl çalışıyor?", [
     f"{FIRST_WAIT+1}. çağrıda 8 temsilcinin hepsi dolu: ilk bekleme (renkli satırlar)."], size=SZ)
 
 # ================================================================ 8. Sonuç c = 8
-s = new_slide(f"Bugünkü 8 temsilciyle ortalama bekleme {tr(r8['Wq'][0],0)} sn", "0:45", "Baran",
+s = new_slide(f"Bugünkü 8 temsilciyle ortalama bekleme {tr(r8['Wq'][0],0)} sn", "0:45", "Ertuğrul",
               "Bugünkü durum olan 8 temsilciyle başlayalım. Tek bir koşu şansa bağlı olduğu için simülasyonu 30 kez, her seferinde "
               f"farklı rasgele sayılarla çalıştırdık. Müşteri ortalama {tr(r8['Wq'][0],0)} saniye bekliyor; temsilci doluluğu "
               f"yüzde {tr(100*r8['util'][0],0)}. 20 saniyede cevaplanan çağrı oranı yüzde {tr(100*r8['SL20'][0],0)}; "
@@ -409,7 +410,7 @@ panel(s, 6.8, 2.8, 5.95, 4.05, "Sonuç güvenilir mi?", [
     f"Fark: gerçekte kapatan müşteriler ({pct(REAL_AB)}) kuyruğu kısaltıyor."], size=SZ)
 
 # ================================================================ 9. Senaryo analizi
-s = new_slide("Bir temsilci daha: bekleme üçte birine iniyor", "0:50", "Baran",
+s = new_slide("Bir temsilci daha: bekleme üçte birine iniyor", "0:50", "Ertuğrul",
               "Aynı 30 tekrarı 6'dan 10'a kadar her temsilci sayısı için yaptık. 6 temsilci yetmiyor: gelen iş kapasiteden fazla, "
               f"kuyruk sürekli büyüyor. 7 temsilcide bekleme {tr(SCEN[7]['Wq'][0],0)} saniye. 8'den 9'a geçince bekleme "
               f"{tr(SCEN[8]['Wq'][0],0)} saniyeden {tr(SCEN[9]['Wq'][0],0)} saniyeye iniyor; yani tek bir temsilci büyük fark "
@@ -439,7 +440,7 @@ panel(s, 0.6, 4.6, 12.15, 2.25, "Ne gördük?", [
     f"%80'i 20 saniyede cevaplama hedefini ancak 10 temsilci tutturuyor ({pct(SCEN[10]['SL20'][0])})."], size=SZ)
 
 # ================================================================ 10. Sonuç
-s = new_slide("Sonuç: yoğun saatte en az 9 temsilci", "0:30", "Baran",
+s = new_slide("Sonuç: yoğun saatte en az 9 temsilci", "0:30", "Ertuğrul",
               f"Özetle: bugünkü 8 temsilciyle sistem çalışıyor ama müşteri ortalama {tr(SCEN[8]['Wq'][0],0)} saniye bekliyor. "
               "Önerimiz sabah yoğun saatinde en az 9 temsilci; yüzde 80'i 20 saniyede cevaplama hedefi varsa 10 temsilci. "
               "Modeli geliştirmek için kapatan müşteriler ve vardiyalar eklenebilir. Teşekkür ederiz, sorularınızı alabiliriz.")

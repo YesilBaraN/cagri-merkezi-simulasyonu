@@ -42,9 +42,8 @@ Dosyanın hesap modu "veri tabloları dışında otomatik" olarak kaydedilmişti
 
 | Slaytlar | Sunan | Konu | Süre |
 |---|---|---|---|
-| 1–3 | Baran | Kapak, problem ve senaryo, veri (madde 1–2) | ≈ 1:40 |
-| 4–7 | Ertuğrul | Ki-kare testleri, LCG ve Kolmogorov, değişken üretimi, simülasyon tablosu (madde 3–6) | ≈ 3:00 |
-| 8–10 | Baran | 8 temsilci sonucu, senaryo analizi, sonuç ve öneri (madde 7) | ≈ 2:05 |
+| 1–4 | Baran | Kapak, problem ve senaryo, veri, Ki-kare testleri (madde 1–3) | ≈ 2:30 |
+| 5–10 | Ertuğrul | LCG ve Kolmogorov, değişken üretimi, simülasyon tablosu, sonuçlar ve öneri (madde 4–7) | ≈ 4:15 |
 
 Toplam ≈ 6:45. Slaytlardaki cümleler okunarak anlatılabilecek biçimde yazılmıştır. Her slaytın sağ üstünde süresi, sağ altında anlatan kişi yazar; konuşmacı notları "SÜRE 0:50." ile başlayan tam konuşma metnini içerir.
 
