@@ -10,6 +10,7 @@ Sistem Simülasyonu dersi, 2026 Güz dönemi projesi (Konu 40). Bir banka çağr
 | Dosya | İçerik |
 |---|---|
 | `sunum/Cagri_Merkezi_Simulasyonu_Sunum.pptx` | 10 slaytlık kısa sunum, ≈ 7 dk (konuşmacı notlarıyla) |
+| `sunum/Konusma_Metni.docx` | Kişi kişi konuşma metni: Baran slayt 1–5, Ertuğrul slayt 6–10 |
 | `sunum/Ham_Veri.xlsx` | Ham veri: kullanılan 4.220 çağrı kaydı (`Veri` sayfası) |
 | `sunum/Islemler.xlsx` | Excel'de yapılan işlemler: 10 sayfa, tüm hesaplar Excel formülüdür |
 | `veri/January.txt` | Kullanılan ham veri (Ocak 1999) |
@@ -63,6 +64,7 @@ powershell -ExecutionPolicy Bypass -File kod\excel_recalc.ps1 -Path "$PWD\sunum\
 py kod\split_excel.py
 py kod\verify.py
 py kod\build_pptx.py
+py kod\build_konusma.py
 ```
 
 `build_excel.py` 11 sayfalık tam kitabı üretir, `excel_recalc.ps1` Veri Tablolarını oluşturup kitabı Excel'de hesaplatır, `split_excel.py` onu `Ham_Veri.xlsx` ve `Islemler.xlsx` olarak ikiye ayırır. `verify.py`, Excel'in hesapladığı değerleri (30 tekrarlı tablolar dahil) `model.py` referans hesaplarıyla karşılaştırır.
