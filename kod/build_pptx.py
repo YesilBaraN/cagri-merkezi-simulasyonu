@@ -236,8 +236,8 @@ def fill_series(ch, colors):
 
 # ================================================================ slaytlar
 # Kısa sürüm (≈ 7 dk, 10 slayt). Slayttaki cümleler okunarak anlatılabilecek biçimde yazıldı;
-# notlar aynı cümlelerin bağlanmış hâlidir. Sunum peş peşe ikiye bölünür: 1–4 Baran (senaryo, veri,
-# dağılımlar: kolay kısım), 5–10 Ertuğrul (rasgele sayılar, değişken üretimi, simülasyon, sonuçlar).
+# notlar aynı cümlelerin bağlanmış hâlidir. Sunum peş peşe ikiye bölünür: 1–5 Baran (senaryo, veri,
+# dağılımlar, rasgele sayılar), 6–10 Ertuğrul (değişken üretimi, simülasyon, sonuçlar).
 r8 = SCEN[8]
 LO8, HI8 = r8["Wq"][0] - r8["Wq"][1], r8["Wq"][0] + r8["Wq"][1]
 SZ = 20  # pano yazı boyutu: arkadan okunabilir
@@ -246,12 +246,12 @@ SZ = 20  # pano yazı boyutu: arkadan okunabilir
 s = new_slide(None, None, "Baran",
               "Merhaba, biz Baran Yeşilyurt ve Ertuğrul Kabaoğlu. Konumuz bir banka çağrı merkezinin simülasyonu. "
               "Gerçek veriyle şu soruya cevap aradık: sabah yoğun saatinde kaç temsilci yeterli? "
-              "Senaryoyu, veriyi ve dağılımları ben; rasgele sayıları, simülasyonu ve sonuçları Ertuğrul anlatacak.")
+              "Senaryoyu, veriyi, dağılımları ve rasgele sayıları ben; simülasyonu ve sonuçları Ertuğrul anlatacak.")
 text(s, 0.85, 2.0, 11.7, 1.3, "Çağrı Merkezi Simülasyonu", 44, NAVY, bold=True)
 text(s, 0.85, 3.3, 11.7, 0.9, "Yoğun saatte kaç temsilci yeterli?", 28, TEXT)
 text(s, 0.85, 4.6, 11.7, 1.9, ["Sistem Simülasyonu · Sakarya Üniversitesi · 2026 Güz · Konu 40",
-                                "Baran Yeşilyurt (G231210078): senaryo, veri, dağılımlar",
-                                "Ertuğrul Kabaoğlu (G231210376): rasgele sayılar, simülasyon, sonuçlar"],
+                                "Baran Yeşilyurt (G231210078): senaryo, veri, dağılımlar, rasgele sayılar",
+                                "Ertuğrul Kabaoğlu (G231210376): değişken üretimi, simülasyon, sonuçlar"],
      18, GRAY, spacing=8)
 
 # ================================================================ 2. Problem
@@ -296,8 +296,7 @@ s = new_slide("Gelişler üstel, görüşme süreleri lognormal", "0:50", "Baran
               "Önce sürelerin hangi dağılıma uyduğunu Ki-kare testiyle bulduk. Soldaki grafik geliş arası süreler: gözlenen ve "
               f"üstel dağılımın beklediği sütunlar neredeyse aynı; ki-kare {tr(T_IA['stat'])}, kritik değer {tr(T_IA['crit'])}; "
               "ki-kare daha küçük, yani üstel kabul. Sağdaki grafik görüşme süreleri. Burada üstel dağılım reddedildi, lognormal kabul edildi: "
-              f"ki-kare {tr(lg['stat'])}, kritik değer {tr(lg['crit'])}. Kural basit: ki-kare kritik değerden küçükse dağılımı kabul ederiz. "
-              "Buradan sonrasını, yani rasgele sayıları, simülasyonu ve sonuçları Ertuğrul anlatacak.")
+              f"ki-kare {tr(lg['stat'])}, kritik değer {tr(lg['crit'])}. Kural basit: ki-kare kritik değerden küçükse dağılımı kabul ederiz.")
 for x0, tt, cats, obs, exp_, lab in [
         (0.6, "Geliş arası süre (sn)", [f"{k*10}" for k in range(M.IA_BINS)], T_IA["obs"], T_IA["exp"], "Üstel beklenen"),
         (6.75, "Görüşme süresi (sn)", [f"{10+50*k}" for k in range(M.SV_BINS)], lg["obs"], lg["exp"], "Lognormal beklenen")]:
@@ -319,12 +318,13 @@ panel(s, 7.15, 4.6, 5.6, 2.25, "Kural", [
     f"Ortalama geliş arası {tr(T_IA['mean'])} sn, ortalama görüşme {tr(svd.mean(),0)} sn."], size=17)
 
 # ================================================================ 5. Rasgele sayılar
-s = new_slide("Rasgele sayıları kendimiz ürettik ve test ettik", "0:50", "Ertuğrul",
+s = new_slide("Rasgele sayıları kendimiz ürettik ve test ettik", "0:50", "Baran",
               "Simülasyon için rasgele sayıları Excel'in hazır fonksiyonuyla değil, kendi üretecimizle ürettik: a çarpı X artı c, "
               f"mod m. Toplam {tr(M.N_RANDOM,0)} sayı ürettik. Bu sayıların 0 ile 1 arasında düzgün dağılıp dağılmadığını "
               "Kolmogorov-Smirnov testiyle sınadık. Test, sayıların olması gereken dağılımdan en büyük sapmasına, yani D'ye bakar. "
               f"100 sayıda D {tr(max(KS100[:2]),3)}, kritik değer {tr(KS100[2],3)}; 3.000 sayıda D {tr(max(KS3000[:2]),3)}, kritik "
-              f"{tr(KS3000[2],3)}. İkisinde de D kritik değerden küçük, yani sayılarımız düzgün.")
+              f"{tr(KS3000[2],3)}. İkisinde de D kritik değerden küçük, yani sayılarımız düzgün. "
+              "Bu sayılarla simülasyonun nasıl kurulduğunu ve sonuçları Ertuğrul anlatacak.")
 rounded(s, 0.6, 1.35, 6.0, 1.15, NAVY, 0.08)
 text(s, 0.85, 1.45, 5.6, 1.0, [[("X(i+1) = (a·X(i) + c) mod m", {"bold": True, "size": 26})],
                                 [("R(i) = X(i) / m  →  0 ile 1 arası sayı", {"size": 18})]], 26, WHITE, spacing=2)
