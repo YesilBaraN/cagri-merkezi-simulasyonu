@@ -10,7 +10,7 @@ Sistem Simülasyonu dersi, 2026 Güz dönemi projesi (Konu 40). Bir banka çağr
 | Dosya | İçerik |
 |---|---|
 | `sunum/Cagri_Merkezi_Simulasyonu.xlsx` | 11 sayfalık çalışma kitabı, tüm hesaplar Excel formülüdür |
-| `sunum/Cagri_Merkezi_Simulasyonu_Sunum.pptx` | 14 slaytlık sunum (konuşmacı notlarıyla) |
+| `sunum/Cagri_Merkezi_Simulasyonu_Sunum.pptx` | 10 slaytlık kısa sunum, ≈ 7 dk (konuşmacı notlarıyla) |
 | `veri/January.txt` | Kullanılan ham veri (Ocak 1999) |
 | `kod/` | Excel ve sunumu üreten, sonuçları doğrulayan Python/PowerShell betikleri |
 
@@ -42,10 +42,11 @@ Dosyanın hesap modu "veri tabloları dışında otomatik" olarak kaydedilmişti
 
 | Slaytlar | Sunan | Konu | Süre |
 |---|---|---|---|
-| 1–7 | Baran | Senaryo, veri, Ki-kare testleri, LCG, Kolmogorov (madde 1–4) | ≈ 4:50 |
-| 8–14 | Ertuğrul | Değişken üretimi, simülasyon tablosu, analiz, sınırlamalar, sonuç (madde 5–7) | ≈ 5:30 |
+| 1–3 | Baran | Kapak, problem ve senaryo, veri (madde 1–2) | ≈ 1:40 |
+| 4–7 | Ertuğrul | Ki-kare testleri, LCG ve Kolmogorov, değişken üretimi, simülasyon tablosu (madde 3–6) | ≈ 3:00 |
+| 8–10 | Baran | 8 temsilci sonucu, senaryo analizi, sonuç ve öneri (madde 7) | ≈ 2:05 |
 
-Toplam ≈ 10:20. Her slaytın sağ üstünde süresi, sağ altında anlatan kişi yazar; konuşmacı notları "SÜRE 0:50." ile başlayan tam konuşma metnini içerir.
+Toplam ≈ 6:45. Slaytlardaki cümleler okunarak anlatılabilecek biçimde yazılmıştır. Her slaytın sağ üstünde süresi, sağ altında anlatan kişi yazar; konuşmacı notları "SÜRE 0:50." ile başlayan tam konuşma metnini içerir.
 
 ## Yeniden üretme
 
