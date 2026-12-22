@@ -22,7 +22,7 @@ from pptx.util import Inches, Pt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model as M  # noqa: E402
 
-OUT = M.ROOT / "Cagri_Merkezi_Simulasyonu_Sunum.pptx"
+OUT = M.SUNUM / "Cagri_Merkezi_Simulasyonu_Sunum.pptx"
 
 NAVY = RGBColor(0x1C, 0x3A, 0x6B)
 LIGHT = RGBColor(0xEE, 0xF2, 0xF8)

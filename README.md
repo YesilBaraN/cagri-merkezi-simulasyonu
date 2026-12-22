@@ -9,8 +9,8 @@ Sistem Simülasyonu dersi, 2026 Güz dönemi projesi (Konu 40). Bir banka çağr
 
 | Dosya | İçerik |
 |---|---|
-| `Cagri_Merkezi_Simulasyonu.xlsx` | 11 sayfalık çalışma kitabı, tüm hesaplar Excel formülüdür |
-| `Cagri_Merkezi_Simulasyonu_Sunum.pptx` | 14 slaytlık sunum (konuşmacı notlarıyla) |
+| `sunum/Cagri_Merkezi_Simulasyonu.xlsx` | 11 sayfalık çalışma kitabı, tüm hesaplar Excel formülüdür |
+| `sunum/Cagri_Merkezi_Simulasyonu_Sunum.pptx` | 14 slaytlık sunum (konuşmacı notlarıyla) |
 | `veri/January.txt` | Kullanılan ham veri (Ocak 1999) |
 | `kod/` | Excel ve sunumu üreten, sonuçları doğrulayan Python/PowerShell betikleri |
 
@@ -53,7 +53,7 @@ Python 3 (numpy, scipy, pandas, openpyxl, python-pptx) ve Windows'ta Microsoft E
 
 ```powershell
 py kod\build_excel.py
-powershell -ExecutionPolicy Bypass -File kod\excel_recalc.ps1 -Path "$PWD\Cagri_Merkezi_Simulasyonu.xlsx"
+powershell -ExecutionPolicy Bypass -File kod\excel_recalc.ps1 -Path "$PWD\sunum\Cagri_Merkezi_Simulasyonu.xlsx"
 py kod\verify.py
 py kod\build_pptx.py
 ```

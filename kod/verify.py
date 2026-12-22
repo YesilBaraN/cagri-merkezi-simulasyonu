@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import model as M  # noqa: E402
 
-wb = load_workbook(M.ROOT / "Cagri_Merkezi_Simulasyonu.xlsx", data_only=True)
+wb = load_workbook(M.SUNUM / "Cagri_Merkezi_Simulasyonu.xlsx", data_only=True)
 errs = []
 for ws in wb.worksheets:
     for row in ws.iter_rows():
